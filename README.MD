@@ -1,6 +1,12 @@
 # AI Agent Supervisor Workstation
 
-A comprehensive, production-grade workstation application designed for human supervisors to monitor, intervene in, and continuously calibrate autonomous AI customer service agents (Human-in-the-Loop AI Operations Platform).
+A comprehensive, production-grade **Human-in-the-Loop (HITL) AI Operations Workstation** designed for human supervisors to monitor, intervene in, resolve, and continuously calibrate autonomous AI customer service agents in real time.
+
+### 🔗 Live Deployment
+- **Live App (Vercel):** [https://ai-agent-supervisor-workstation-three.vercel.app/](https://ai-agent-supervisor-workstation-three.vercel.app/)
+- **Source Code (GitHub):** [https://github.com/sangD-1/-AI-agent-supervisor-workstation](https://github.com/sangD-1/-AI-agent-supervisor-workstation)
+
+> **Note for Live Demo:** The backend is hosted on Render's free tier, which sleeps after 15 minutes of inactivity. If conversations or templates take ~30–50 seconds on the very first visit, wait a moment and refresh once the backend wakes up.
 
 ![Dashboard Preview](./testing/test-screenshots/dashboard.png)
 
@@ -41,7 +47,7 @@ Key workspaces implemented in this application:
 - **Customer Intelligence Card:** VIP tier, location, tenure, Lifetime Value (₹1.24L), total order history, return frequency, and real-time sentiment score.
 - **Case Diagnostics:** Gauge signals contributing to risk (repeat contact rate, negative sentiment, policy exception frequency, churn propensity).
 - **Supervisor Sticky Notes:** Interactive feedback notepad for logging operational takeaways.
-- **Case Resolution:** 1-click status update marking tickets as resolved.
+- **Case Resolution & Real-Time Sync:** 1-click status update marking tickets as resolved, updating conversation list badges, header status banners, priority queue rows, and broadcasting `conversation_status_update` events over WebSockets.
 
 ### C. Agent Configuration & Control Room (`/agent-config`)
 - **Behavior Calibration Form (`data-testid="agent-config-form"`):**
@@ -163,18 +169,20 @@ docker-compose up -d
 
 ---
 
-## 8. Architecture Overview
+## 8. Architecture & Deployment Overview
+
+- **Production Hosting:** Frontend deployed on **Vercel** (`frontend-starter`, SPA routing configured via `vercel.json`) + Backend & WebSocket/SSE server deployed on **Render** (`backend-starter`).
 
 ```
                         ┌─────────────────────────────────────┐
                         │      Human Supervisor Browser       │
-                        │        http://localhost:3000        │
+                        │    Vercel (Live) / localhost:3000   │
                         └───────────────┬─────────────────────┘
-                                        │ HTTP REST & WebSocket (ws://)
+                                        │ HTTPS REST, SSE (/stream) & WS (wss://)
                                         ▼
                         ┌─────────────────────────────────────┐
                         │      Express & WS Backend Server     │
-                        │        http://localhost:8080        │
+                        │    Render (Live) / localhost:8080   │
                         └───────┬─────────────────────┬───────┘
                                 │                     │
             ┌───────────────────▼──┐               ┌──▼───────────────────┐
@@ -212,12 +220,25 @@ docker-compose up -d
 | `GET` | `/api/presets` | List saved configuration presets |
 | `POST` | `/api/presets` | Save a new agent configuration preset |
 | `GET` | `/api/analytics/overview` | Dashboard overview statistics, volume trends, and queue health |
+| `GET` | `/api/analytics/stream` | Server-Sent Events (SSE) endpoint streaming live metrics every 2 seconds |
 | `POST` | `/api/llm/generate` | Generate mock agent response for simulation or test prompt |
 | `POST` | `/api/llm/sentiment` | Analyze sentiment polarity, intensity, and customer emotion |
 
 ---
 
-## 10. Automated Verification
+## 10. Screenshots
+
+| Conversation Intervention Workspace | Agent Configuration Control Room |
+|---|---|
+| ![Conversation Detail](./testing/test-screenshots/conversation-detail.png) | ![Agent Configuration](./testing/test-screenshots/agent-config.png) |
+
+| Template Governance Workspace | Template Creation Modal |
+|---|---|
+| ![Templates UI](./testing/test-screenshots/templates-ui.png) | ![Templates Modal](./testing/test-screenshots/templates-ui-open.png) |
+
+---
+
+## 11. Automated Verification
 
 The project includes an end-to-end automated testing suite verifying all API endpoints, WebSocket real-time delivery, and headless browser UI interactions.
 
@@ -235,7 +256,7 @@ node test-runner.js
 
 ---
 
-## 11. Known Limitations & Notes
+## 12. Known Limitations & Notes
 
 - **Docker / Local MongoDB Availability:** When Docker is not installed on the host machine, the backend activates its built-in in-memory fallback store. All state (messages, interventions, configuration changes, new templates, presets) persists in process memory.
 - **Simulated LLM:** The LLM and vector database responses use realistic rule-based heuristics and embeddings when external OpenAI/Together API keys are not provided.
