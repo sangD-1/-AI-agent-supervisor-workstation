@@ -8,7 +8,6 @@ import {
   SimpleGrid,
   Button,
   Badge,
-  Icon,
   Select,
   Table,
   Thead,
@@ -30,11 +29,7 @@ import {
   Tooltip as RechartsTooltip,
 } from 'recharts';
 import {
-  FiAlertTriangle,
-  FiTrendingDown,
-  FiActivity,
   FiExternalLink,
-  FiRefreshCw,
   FiDownload,
 } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
@@ -55,7 +50,7 @@ const volumeChartData = [
 ];
 
 const Dashboard = () => {
-  const { conversations, overviewAnalytics, loading } = useAppData();
+  const { conversations, overviewAnalytics } = useAppData();
   const [liveAnalytics, setLiveAnalytics] = useState(overviewAnalytics);
   const [streamStatus, setStreamStatus] = useState('SSE Live (2s)');
   const [selectedQueue, setSelectedQueue] = useState('all');
@@ -67,8 +62,8 @@ const Dashboard = () => {
 
   // Sync initial overview analytics
   useEffect(() => {
-    if (overviewAnalytics && !liveAnalytics) {
-      setLiveAnalytics(overviewAnalytics);
+    if (overviewAnalytics) {
+      setLiveAnalytics((prev) => prev || overviewAnalytics);
     }
   }, [overviewAnalytics]);
 

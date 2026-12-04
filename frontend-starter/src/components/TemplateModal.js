@@ -4,8 +4,6 @@ import {
   Modal,
   ModalOverlay,
   ModalContent,
-  ModalHeader,
-  ModalBody,
   Box,
   Flex,
   Text,
@@ -17,13 +15,11 @@ import {
   HStack,
   VStack,
   SimpleGrid,
-  IconButton,
   Icon,
   useToast,
 } from '@chakra-ui/react';
 import {
   FiCheck,
-  FiX,
   FiBold,
   FiItalic,
   FiUnderline,

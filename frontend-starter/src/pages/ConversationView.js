@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Box,
   Flex,
-  Heading,
   Text,
   Button,
   VStack,
@@ -33,10 +32,7 @@ import {
   FiAlertTriangle,
   FiSend,
   FiUserCheck,
-  FiCheckCircle,
-  FiArrowLeft,
   FiChevronDown,
-  FiFileText,
   FiMic,
   FiMicOff,
 } from 'react-icons/fi';

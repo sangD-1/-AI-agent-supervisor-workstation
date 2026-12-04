@@ -37,9 +37,8 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-  useDisclosure,
 } from '@chakra-ui/react';
-import { FiPlay, FiCheck, FiSave, FiSliders, FiDatabase, FiCheckCircle } from 'react-icons/fi';
+import { FiPlay, FiCheckCircle } from 'react-icons/fi';
 import { useAppData } from '../context/AppDataContext';
 import * as api from '../api';
 
@@ -76,7 +75,7 @@ const AgentConfig = () => {
   const [knowledgeBases, setKnowledgeBases] = useState([]);
 
   // Simulation scenario
-  const [scenarioPrompt, setScenarioPrompt] = useState(
+  const [scenarioPrompt] = useState(
     'My refund is delayed and I need the money today. Can you override policy?'
   );
   const [simulatedResponse, setSimulatedResponse] = useState(

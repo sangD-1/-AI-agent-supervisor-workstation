@@ -10,7 +10,7 @@ export const AppDataProvider = ({ children }) => {
   const [conversations, setConversations] = useState([]);
   const [agents, setAgents] = useState([]);
   const [templates, setTemplates] = useState([]);
-  const [knowledgeBases, setKnowledgeBases] = useState([]);
+  const [knowledgeBases] = useState([]);
   const [presets, setPresets] = useState([]);
   const [overviewAnalytics, setOverviewAnalytics] = useState(null);
 

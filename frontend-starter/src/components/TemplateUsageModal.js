@@ -17,20 +17,13 @@ import {
   VStack,
   HStack,
   SimpleGrid,
-  IconButton,
   Icon,
   useToast,
-  Tooltip,
 } from '@chakra-ui/react';
 import {
   FiSearch,
   FiStar,
   FiCheckCircle,
-  FiMail,
-  FiGlobe,
-  FiSmartphone,
-  FiMessageSquare,
-  FiX,
   FiSend,
   FiAlertTriangle,
 } from 'react-icons/fi';
@@ -45,7 +38,7 @@ const TemplateUsageModal = ({ isOpen, onClose, onSelectTemplate, onSendDirectly,
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('all');
   const [selectedTemplateId, setSelectedTemplateId] = useState(templates[0]?.id || 'template-001');
-  const [previewCustomerName, setPreviewCustomerName] = useState(activeCustomer?.name || 'Elena Vasquez');
+  const previewCustomerName = activeCustomer?.name || 'Elena Vasquez';
   const [variableValues, setVariableValues] = useState({});
 
   // Filter templates
