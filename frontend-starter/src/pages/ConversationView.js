@@ -32,6 +32,7 @@ import {
   FiAlertTriangle,
   FiSend,
   FiUserCheck,
+  FiCheckCircle,
   FiChevronDown,
   FiMic,
   FiMicOff,
@@ -199,6 +200,7 @@ const ConversationView = () => {
   }
 
   const isIntervened = Boolean(activeConversation.humanIntervention?.occurred);
+  const isResolved = activeConversation.status === 'resolved';
 
   // Take over intervention
   const handleTakeOver = async () => {
@@ -352,15 +354,19 @@ const ConversationView = () => {
           <VStack spacing={2} align="stretch" overflowY="auto" flex="1" pr={1}>
             {filteredConversations.map((c) => {
               const isSelected = c.id === activeConversation.id;
-              const badgeBg =
-                c.alertLevel === 'high' ? '#fee2e2' :
-                c.alertLevel === 'medium' ? '#fef3c7' : '#e0f2fe';
-              const badgeText =
-                c.alertLevel === 'high' ? '#dc2626' :
-                c.alertLevel === 'medium' ? '#d97706' : '#0284c7';
-              const badgeLabel =
-                c.alertLevel === 'high' ? 'Critical' :
-                c.alertLevel === 'medium' ? 'High' : 'Watch';
+              const isItemResolved = c.status === 'resolved';
+              const badgeBg = isItemResolved
+                ? '#dcfce7'
+                : c.alertLevel === 'high' ? '#fee2e2' :
+                  c.alertLevel === 'medium' ? '#fef3c7' : '#e0f2fe';
+              const badgeText = isItemResolved
+                ? '#15803d'
+                : c.alertLevel === 'high' ? '#dc2626' :
+                  c.alertLevel === 'medium' ? '#d97706' : '#0284c7';
+              const badgeLabel = isItemResolved
+                ? 'Resolved'
+                : c.alertLevel === 'high' ? 'Critical' :
+                  c.alertLevel === 'medium' ? 'High' : 'Watch';
 
               return (
                 <Box
@@ -451,14 +457,31 @@ const ConversationView = () => {
                     {activeConversation.customer?.name} • Case #{activeConversation.id.replace('conv-', '')}
                   </Text>
                   <Badge
-                    bg={activeConversation.alertLevel === 'high' ? '#fee2e2' : '#fef3c7'}
-                    color={activeConversation.alertLevel === 'high' ? '#dc2626' : '#d97706'}
+                    bg={
+                      isResolved
+                        ? '#dcfce7'
+                        : activeConversation.alertLevel === 'high'
+                        ? '#fee2e2'
+                        : '#fef3c7'
+                    }
+                    color={
+                      isResolved
+                        ? '#15803d'
+                        : activeConversation.alertLevel === 'high'
+                        ? '#dc2626'
+                        : '#d97706'
+                    }
                     fontSize="10px"
                     px={2}
                     py={0.5}
                     borderRadius="4px"
                   >
-                    • {activeConversation.alertLevel === 'high' ? 'Critical' : 'High'}
+                    •{' '}
+                    {isResolved
+                      ? 'Resolved'
+                      : activeConversation.alertLevel === 'high'
+                      ? 'Critical'
+                      : 'High'}
                   </Badge>
                 </HStack>
                 <Text fontSize="11px" color="#64748b">
@@ -495,20 +518,36 @@ const ConversationView = () => {
             </HStack>
           </Flex>
 
-          {/* Yellow Warning Banner */}
-          <Box bg="#fffbeb" px={4} py={2} borderBottom="1px solid" borderColor="#fef3c7">
-            <Flex align="center" gap={2}>
-              <Icon as={FiAlertTriangle} color="#d97706" boxSize={4} />
-              <Box>
-                <Text fontSize="11px" fontWeight="700" color="#92400e">
-                  SLA breach likely in 03:18
-                </Text>
-                <Text fontSize="10px" color="#b45309">
-                  AI confidence fell after policy exception request
-                </Text>
-              </Box>
-            </Flex>
-          </Box>
+          {/* Status Banner: Resolved or SLA Warning */}
+          {isResolved ? (
+            <Box bg="#ecfdf5" px={4} py={2} borderBottom="1px solid" borderColor="#a7f3d0">
+              <Flex align="center" gap={2}>
+                <Icon as={FiCheckCircle} color="#059669" boxSize={4} />
+                <Box>
+                  <Text fontSize="11px" fontWeight="700" color="#065f46">
+                    Case resolved
+                  </Text>
+                  <Text fontSize="10px" color="#047857">
+                    This conversation has been marked as resolved by the supervisor
+                  </Text>
+                </Box>
+              </Flex>
+            </Box>
+          ) : (
+            <Box bg="#fffbeb" px={4} py={2} borderBottom="1px solid" borderColor="#fef3c7">
+              <Flex align="center" gap={2}>
+                <Icon as={FiAlertTriangle} color="#d97706" boxSize={4} />
+                <Box>
+                  <Text fontSize="11px" fontWeight="700" color="#92400e">
+                    SLA breach likely in 03:18
+                  </Text>
+                  <Text fontSize="10px" color="#b45309">
+                    AI confidence fell after policy exception request
+                  </Text>
+                </Box>
+              </Flex>
+            </Box>
+          )}
 
           {/* Supervisor Takeover Active Banner */}
           {isIntervened && (
@@ -864,14 +903,17 @@ const ConversationView = () => {
           </Box>
 
           <Button
-            bg="#48347e"
+            bg={isResolved ? '#10b981' : '#48347e'}
             color="white"
-            _hover={{ bg: '#3a276b' }}
+            _hover={{ bg: isResolved ? '#10b981' : '#3a276b' }}
             w="full"
             borderRadius="8px"
+            leftIcon={isResolved ? <FiCheckCircle /> : undefined}
+            isDisabled={isResolved}
+            _disabled={{ opacity: 0.9, cursor: 'default', bg: '#10b981' }}
             onClick={handleMarkResolved}
           >
-            Mark as Resolved
+            {isResolved ? 'Case Resolved' : 'Mark as Resolved'}
           </Button>
         </Box>
       </Flex>

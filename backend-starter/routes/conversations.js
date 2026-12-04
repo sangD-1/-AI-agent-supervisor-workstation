@@ -173,6 +173,13 @@ router.patch('/:id/status', async (req, res, next) => {
 
     if (status === 'resolved') {
       conversation.endTime = new Date();
+      conversation.recommendedAction = 'Resolved';
+      if (conversation.humanIntervention?.occurred) {
+        conversation.humanIntervention.occurred = false;
+        conversation.humanIntervention.releasedAt = new Date();
+      }
+    } else if (conversation.recommendedAction === 'Resolved') {
+      conversation.recommendedAction = 'Monitor';
     }
 
     if (store.getMongoActive() && typeof conversation.save === 'function') {

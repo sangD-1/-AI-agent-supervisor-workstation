@@ -531,14 +531,17 @@ const Dashboard = () => {
               </Thead>
               <Tbody>
                 {displayConversations.map((conv) => {
-                  const riskColor =
-                    conv.riskScore >= 90 ? '#fee2e2' :
-                    conv.riskScore >= 75 ? '#ffedd5' :
-                    conv.riskScore >= 60 ? '#fef9c3' : '#dcfce7';
-                  const riskTextColor =
-                    conv.riskScore >= 90 ? '#b91c1c' :
-                    conv.riskScore >= 75 ? '#c2410c' :
-                    conv.riskScore >= 60 ? '#854d0e' : '#15803d';
+                  const isConvResolved = conv.status === 'resolved';
+                  const riskColor = isConvResolved
+                    ? '#dcfce7'
+                    : conv.riskScore >= 90 ? '#fee2e2' :
+                      conv.riskScore >= 75 ? '#ffedd5' :
+                      conv.riskScore >= 60 ? '#fef9c3' : '#dcfce7';
+                  const riskTextColor = isConvResolved
+                    ? '#15803d'
+                    : conv.riskScore >= 90 ? '#b91c1c' :
+                      conv.riskScore >= 75 ? '#c2410c' :
+                      conv.riskScore >= 60 ? '#854d0e' : '#15803d';
 
                   return (
                     <Tr
@@ -557,7 +560,7 @@ const Dashboard = () => {
                       </Td>
                       <Td>
                         <Badge bg={riskColor} color={riskTextColor} borderRadius="4px" px={2} py={0.5} fontSize="11px" fontWeight="700">
-                          {conv.riskScore || 50}
+                          {isConvResolved ? 'Resolved' : (conv.riskScore || 50)}
                         </Badge>
                       </Td>
                       <Td fontSize="12px" color="#64748b" fontFamily="monospace">
@@ -566,17 +569,17 @@ const Dashboard = () => {
                       <Td>
                         <Button
                           size="xs"
-                          variant={conv.recommendedAction === 'Take over' ? 'solid' : 'ghost'}
-                          colorScheme={conv.recommendedAction === 'Take over' ? 'purple' : 'gray'}
-                          color={conv.recommendedAction === 'Take over' ? 'white' : '#475569'}
-                          bg={conv.recommendedAction === 'Take over' ? '#48347e' : 'transparent'}
+                          variant={isConvResolved ? 'subtle' : conv.recommendedAction === 'Take over' ? 'solid' : 'ghost'}
+                          colorScheme={isConvResolved ? 'green' : conv.recommendedAction === 'Take over' ? 'purple' : 'gray'}
+                          color={isConvResolved ? '#15803d' : conv.recommendedAction === 'Take over' ? 'white' : '#475569'}
+                          bg={isConvResolved ? '#dcfce7' : conv.recommendedAction === 'Take over' ? '#48347e' : 'transparent'}
                           onClick={(e) => {
                             e.stopPropagation();
                             navigate(`/conversation/${conv.id}`);
                           }}
                           fontSize="11px"
                         >
-                          {conv.recommendedAction || 'View'}
+                          {isConvResolved ? 'Resolved' : (conv.recommendedAction || 'View')}
                         </Button>
                       </Td>
                     </Tr>

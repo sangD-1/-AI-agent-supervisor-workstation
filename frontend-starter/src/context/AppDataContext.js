@@ -197,6 +197,32 @@ export const AppDataProvider = ({ children }) => {
           }
           break;
 
+        case 'conversation_status_update':
+          if (lastMessage.conversationId && lastMessage.status) {
+            setConversations(prev =>
+              prev.map(c => {
+                if (c.id === lastMessage.conversationId) {
+                  return {
+                    ...c,
+                    status: lastMessage.status,
+                    recommendedAction:
+                      lastMessage.status === 'resolved'
+                        ? 'Resolved'
+                        : c.recommendedAction === 'Resolved'
+                        ? 'Monitor'
+                        : c.recommendedAction,
+                    humanIntervention:
+                      lastMessage.status === 'resolved' && c.humanIntervention?.occurred
+                        ? { ...c.humanIntervention, occurred: false }
+                        : c.humanIntervention
+                  };
+                }
+                return c;
+              })
+            );
+          }
+          break;
+
         default:
           break;
       }
@@ -263,7 +289,25 @@ export const AppDataProvider = ({ children }) => {
   const updateConversationStatus = async (conversationId, status) => {
     const res = await api.updateConversationStatus(conversationId, status);
     setConversations(prev =>
-      prev.map(c => (c.id === conversationId ? { ...c, status } : c))
+      prev.map(c => {
+        if (c.id === conversationId) {
+          return {
+            ...c,
+            status,
+            recommendedAction:
+              status === 'resolved'
+                ? 'Resolved'
+                : c.recommendedAction === 'Resolved'
+                ? 'Monitor'
+                : c.recommendedAction,
+            humanIntervention:
+              status === 'resolved' && c.humanIntervention?.occurred
+                ? { ...c.humanIntervention, occurred: false }
+                : c.humanIntervention
+          };
+        }
+        return c;
+      })
     );
     return res;
   };
