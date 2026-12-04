@@ -16,6 +16,7 @@ import {
   Badge,
   HStack,
   VStack,
+  SimpleGrid,
   IconButton,
   Icon,
   useToast,
