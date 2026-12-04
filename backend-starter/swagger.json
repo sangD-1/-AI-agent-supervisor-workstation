@@ -1,0 +1,9 @@
+{
+    "swagger": "2.0",
+    "info": {
+      "title": "AI Agent Supervisor Workstation API",
+      "version": "1.0.0"
+    },
+    "paths": {}
+  }
+  
